@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>🎀 Mundo Kawaii - Juegos para Niñas 🎀</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        body { font-family: 'Nunito', sans-serif; background: linear-gradient(135deg, #FFE5EC 0%, #FFF0F5 30%, #E0F7FA 60%, #F3E5F5 100%); min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden; user-select: none; }
+        .header { text-align: center; padding: 10px 10px 5px; width: 100%; z-index: 10; }
+        .header h1 { font-family: 'Fredoka One', cursive; font-size: 1.8rem; color: #FF6B9D; text-shadow: 2px 2px 0px #FFD1DC, 4px 4px 0px rgba(0,0,0,0.08); letter-spacing: 1px; }
+        .header .subtitle { font-size: 0.9rem; color: #888; margin-top: 2px; }
+        .stars-bar { font-size: 1.3rem; margin-top: 3px; min-height: 30px; }
+
+        .menu-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 10px 15px; width: 100%; max-width: 450px; flex: 1; align-content: center; }
+        .menu-card { background: white; border-radius: 25px; padding: 15px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s ease; border: 3px solid transparent; position: relative; overflow: hidden; }
+        .menu-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 60%); pointer-events: none; }
+        .menu-card:active { transform: scale(0.92); }
+        .menu-card .menu-icon { font-size: 3rem; margin-bottom: 8px; }
+        .menu-card .menu-title { font-family: 'Fredoka One', cursive; font-size: 1rem; color: #555; text-align: center; }
+        .menu-card .menu-desc { font-size: 0.75rem; color: #999; text-align: center; margin-top: 3px; }
+        .menu-card.vocales { background: linear-gradient(135deg, #FFE5EC, #FFF0F5); border-color: #FF9A9E; }
+        .menu-card.numeros { background: linear-gradient(135deg, #E0F7FA, #B2EBF2); border-color: #4DD0E1; }
+        .menu-card.colores { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); border-color: #FFB74D; }
+        .menu-card.puzzle { background: linear-gradient(135deg, #F3E5F5, #E1BEE7); border-color: #CE93D8; }
+        .menu-card.carrera { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); border-color: #A5D6A7; }
+        .menu-card.memoria { background: linear-gradient(135deg, #FFF8E1, #FFECB3); border-color: #FFD54F; }
+        .menu-card.figuras { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); border-color: #90CAF9; }
+        .menu-card.ordenar { background: linear-gradient(135deg, #FCE4EC, #F8BBD0); border-color: #F48FB1; }
+
+        .back-btn { position: fixed; top: 10px; left: 10px; z-index: 1000; width: 45px; height: 45px; border: none; border-radius: 50%; background: linear-gradient(135deg, #FF6B9D, #FF8E53); color: white; font-size: 1.5rem; cursor: pointer; box-shadow: 0 4px 15px rgba(255,107,157,0.4); display: none; align-items: center; justify-content: center; }
+        .back-btn:active { transform: scale(0.9); }
+        .back-btn.show { display: flex; }
+
+        .section { display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; padding: 50px 15px 15px; position: absolute; top: 0; left: 0; background: inherit; }
+        .section.active { display: flex; }
+
+        .card-display { width: 260px; height: 260px; background: white; border-radius: 35px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1), 0 0 0 6px #FFF0F5, 0 0 0 10px #FFD1DC; margin: 10px auto; position: relative; transition: transform 0.3s ease; }
+        .card-display.bounce { animation: bounce 0.6s ease; }
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.15); } 50% { transform: scale(0.95); } 70% { transform: scale(1.05); } }
+        .big-char { font-family: 'Fredoka One', cursive; font-size: 7rem; line-height: 1; text-shadow: 3px 3px 0px rgba(0,0,0,0.1); }
+        .word-text { font-size: 1.4rem; color: #888; margin-top: 8px; font-weight: 700; }
+        .emoji-display { font-size: 3.5rem; margin-top: 5px; }
+        .nav-buttons { display: flex; gap: 25px; align-items: center; margin-top: 15px; }
+        .nav-btn { width: 60px; height: 60px; border: none; border-radius: 50%; background: linear-gradient(135deg, #FFD1DC, #FF9A9E); color: white; font-size: 1.8rem; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; }
+        .nav-btn:active { transform: scale(0.85); }
+        .play-btn { width: 80px; height: 80px; border: none; border-radius: 50%; background: linear-gradient(135deg, #FF6B9D, #FF8E53); color: white; font-size: 2.2rem; cursor: pointer; box-shadow: 0 6px 25px rgba(255,107,157,0.4); display: flex; align-items: center; justify-content: center; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 6px 25px rgba(255,107,157,0.4); } 50% { box-shadow: 0 6px 35px rgba(255,107,157,0.6); } }
+        .play-btn:active { transform: scale(0.9); }
+        .progress-bar { width: 80%; max-width: 280px; height: 10px; background: #FFE5EC; border-radius: 10px; margin: 10px auto; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #FF6B9D, #FF8E53); border-radius: 10px; transition: width 0.5s ease; width: 0%; }
+
+        .question-box { background: white; border-radius: 30px; padding: 20px 30px; margin: 10px auto; box-shadow: 0 8px 30px rgba(0,0,0,0.1); text-align: center; max-width: 90%; }
+        .question-box h2 { font-family: 'Fredoka One', cursive; font-size: 1.5rem; color: #FF6B9D; margin-bottom: 5px; }
+        .question-box .question-emoji { font-size: 3rem; }
+        .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; width: 100%; max-width: 350px; padding: 10px; margin-top: 10px; }
+        .option-btn { aspect-ratio: 1; border: none; border-radius: 25px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 6px 20px rgba(0,0,0,0.15); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); position: relative; overflow: hidden; }
+        .option-btn::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 50%); }
+        .option-btn:active { transform: scale(0.9); }
+        .option-btn.correct { animation: correct-pulse 0.5s ease; border: 4px solid #4CAF50; }
+        .option-btn.wrong { animation: wrong-shake 0.5s ease; border: 4px solid #f44336; }
+        @keyframes correct-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+        @keyframes wrong-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        .option-btn .opt-emoji { font-size: 2.5rem; margin-bottom: 5px; }
+        .option-btn .opt-text { font-size: 1rem; }
+        .score-display { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: #FF6B9D; margin: 5px 0; }
+
+        .puzzle-target { width: 200px; height: 200px; background: white; border-radius: 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 30px rgba(0,0,0,0.1); border: 4px dashed #FFD1DC; font-size: 5rem; position: relative; }
+        .puzzle-target.completed { border: 4px solid #4CAF50; animation: bounce 0.6s ease; }
+        .puzzle-pieces { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; padding: 10px; }
+        .puzzle-piece { width: 80px; height: 80px; background: white; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s ease; border: 3px solid transparent; }
+        .puzzle-piece:active { transform: scale(0.9); }
+        .puzzle-piece.matched { opacity: 0.3; pointer-events: none; }
+        .puzzle-instruction { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: #888; text-align: center; }
+
+        .race-track { width: 100%; max-width: 400px; background: linear-gradient(180deg, #E8F5E9 0%, #C8E6C9 100%); border-radius: 25px; padding: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+        .race-lane { display: flex; align-items: center; gap: 10px; margin: 15px 0; position: relative; z-index: 1; }
+        .race-lane .lane-label { font-family: 'Fredoka One', cursive; font-size: 1.5rem; width: 40px; text-align: center; }
+        .race-lane .lane-track { flex: 1; height: 50px; background: white; border-radius: 25px; position: relative; overflow: hidden; box-shadow: inset 0 2px 8px rgba(0,0,0,0.1); }
+        .race-lane .lane-progress { height: 100%; border-radius: 25px; transition: width 0.5s ease; width: 0%; }
+        .race-controls { display: flex; gap: 15px; margin-top: 15px; justify-content: center; }
+        .race-btn { font-family: 'Fredoka One', cursive; font-size: 1.3rem; padding: 15px 30px; border: none; border-radius: 30px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.15); transition: all 0.2s ease; color: white; }
+        .race-btn:active { transform: scale(0.92); }
+        .race-btn.start { background: linear-gradient(135deg, #FF6B9D, #FF8E53); }
+        .race-btn.tap { background: linear-gradient(135deg, #4ECDC4, #44A08D); font-size: 1.5rem; padding: 20px 40px; }
+        .race-winner { font-family: 'Fredoka One', cursive; font-size: 2rem; color: #FF6B9D; text-align: center; margin-top: 10px; min-height: 50px; }
+
+        .memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 350px; padding: 10px; }
+        .memory-card { aspect-ratio: 1; background: linear-gradient(135deg, #FFD1DC, #FF9A9E); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.4s ease; border: 3px solid transparent; position: relative; transform-style: preserve-3d; }
+        .memory-card.flipped { background: white; transform: rotateY(180deg); }
+        .memory-card.matched { background: #C8E6C9; border-color: #4CAF50; animation: correct-pulse 0.5s ease; }
+        .memory-card .card-front, .memory-card .card-back { position: absolute; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; }
+        .memory-card .card-back { transform: rotateY(180deg); }
+        .memory-card .card-front::after { content: '❓'; font-size: 2rem; }
+        .memory-stats { display: flex; gap: 20px; margin: 10px 0; font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: #888; }
+
+        .shape-display { width: 180px; height: 180px; background: white; border-radius: 30px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 30px rgba(0,0,0,0.1); margin: 10px auto; font-size: 6rem; }
+        .shape-options { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; padding: 10px; max-width: 400px; }
+        .shape-btn { width: 90px; height: 90px; border: none; border-radius: 25px; background: white; font-size: 3rem; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; }
+        .shape-btn:active { transform: scale(0.9); }
+        .shape-btn.correct { background: #C8E6C9; border: 3px solid #4CAF50; }
+        .shape-btn.wrong { background: #FFCDD2; border: 3px solid #f44336; animation: wrong-shake 0.5s ease; }
+
+        .sequence-question { display: flex; gap: 15px; align-items: center; background: white; padding: 15px 25px; border-radius: 25px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+        .sequence-question .seq-item { font-size: 2.5rem; font-family: 'Fredoka One', cursive; }
+        .sequence-question .seq-missing { width: 60px; height: 60px; border: 3px dashed #FF6B9D; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #FF6B9D; background: #FFF0F5; }
+        .sequence-options { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .seq-option { width: 70px; height: 70px; border: none; border-radius: 20px; background: white; font-family: 'Fredoka One', cursive; font-size: 2rem; color: #FF6B9D; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; }
+        .seq-option:active { transform: scale(0.9); }
+        .seq-option.correct { background: #C8E6C9; border: 3px solid #4CAF50; color: #2E7D32; }
+        .seq-option.wrong { background: #FFCDD2; border: 3px solid #f44336; color: #c62828; animation: wrong-shake 0.5s ease; }
+
+        .celebration-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.95); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 2000; animation: fade-in 0.5s ease; }
+        .celebration-overlay.show { display: flex; }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+        .celebration-overlay h2 { font-family: 'Fredoka One', cursive; font-size: 2.5rem; color: #FF6B9D; text-align: center; margin-bottom: 15px; }
+        .celebration-overlay .trophy { font-size: 5rem; animation: trophy-bounce 1s ease infinite; }
+        @keyframes trophy-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .celebration-overlay .restart-btn { font-family: 'Fredoka One', cursive; font-size: 1.3rem; padding: 15px 35px; border: none; border-radius: 50px; background: linear-gradient(135deg, #FF6B9D, #FF8E53); color: white; cursor: pointer; box-shadow: 0 6px 25px rgba(255,107,157,0.4); margin-top: 20px; transition: transform 0.2s; }
+        .celebration-overlay .restart-btn:active { transform: scale(0.95); }
+
+        .confetti-container { position: fixed; pointer-events: none; z-index: 1000; top: 50%; left: 50%; }
+        .confetti-piece { position: absolute; width: 12px; height: 12px; border-radius: 50%; animation: confetti-fall 1.5s ease-out forwards; }
+        @keyframes confetti-fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(-200px) rotate(720deg); opacity: 0; } }
+        .floating-hearts { position: fixed; pointer-events: none; z-index: 999; top: 60%; left: 50%; }
+        .heart { position: absolute; font-size: 2rem; animation: float-up 1.5s ease-out forwards; }
+        @keyframes float-up { 0% { transform: translateY(0) scale(0); opacity: 0; } 20% { transform: translateY(-20px) scale(1.2); opacity: 1; } 100% { transform: translateY(-150px) scale(1); opacity: 0; } }
+
+        .kawaii-decoration { position: fixed; font-size: 1.8rem; opacity: 0.12; pointer-events: none; animation: float-decoration 8s ease-in-out infinite; z-index: 0; }
+        @keyframes float-decoration { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-25px) rotate(8deg); } }
+        .hidden { display: none !important; }
+        @media (max-height: 600px) { .card-display { width: 200px; height: 200px; } .big-char { font-size: 5rem; } .menu-icon { font-size: 2.5rem; } .menu-title { font-size: 0.9rem; } }
+    </style>
+</head>
+<body>
+    <div class="kawaii-decoration" style="top:8%;left:5%;">🌸</div>
+    <div class="kawaii-decoration" style="top:15%;right:8%;animation-delay:2s;">⭐</div>
+    <div class="kawaii-decoration" style="bottom:12%;left:10%;animation-delay:4s;">🎀</div>
+    <div class="kawaii-decoration" style="bottom:20%;right:5%;animation-delay:6s;">🌈</div>
+    <div class="kawaii-decoration" style="top:50%;left:3%;animation-delay:1s;">💖</div>
+    <div class="kawaii-decoration" style="top:40%;right:3%;animation-delay:3s;">🦄</div>
+
+    <button class="back-btn" id="backBtn" onclick="goBack()">🔙</button>
+
+    <div class="header">
+        <h1>🎀 Mundo Kawaii 🎀</h1>
+        <div class="subtitle">¡Aprende jugando!</div>
+        <div class="stars-bar" id="starsBar">⭐ ⭐ ⭐</div>
+    </div>
+
+    <div class="menu-container" id="mainMenu">
+        <div class="menu-card vocales" onclick="openSection('vocales')"><div class="menu-icon">🔤</div><div class="menu-title">Vocales</div><div class="menu-desc">A, E, I, O, U</div></div>
+        <div class="menu-card numeros" onclick="openSection('numeros')"><div class="menu-icon">🔢</div><div class="menu-title">Números</div><div class="menu-desc">1 al 10</div></div>
+        <div class="menu-card colores" onclick="openSection('colores')"><div class="menu-icon">🎨</div><div class="menu-title">Colores</div><div class="menu-desc">¿Cuál es?</div></div>
+        <div class="menu-card puzzle" onclick="openSection('puzzle')"><div class="menu-icon">🧩</div><div class="menu-title">Puzzle</div><div class="menu-desc">Une las piezas</div></div>
+        <div class="menu-card carrera" onclick="openSection('carrera')"><div class="menu-icon">🏁</div><div class="menu-title">Carrera</div><div class="menu-desc">¡Toca rápido!</div></div>
+        <div class="menu-card memoria" onclick="openSection('memoria')"><div class="menu-icon">🧠</div><div class="menu-title">Memoria</div><div class="menu-desc">Encuentra pares</div></div>
+        <div class="menu-card figuras" onclick="openSection('figuras')"><div class="menu-icon">⭐</div><div class="menu-title">Figuras</div><div class="menu-desc">¿Qué forma es?</div></div>
+        <div class="menu-card ordenar" onclick="openSection('ordenar')"><div class="menu-icon">📊</div><div class="menu-title">Ordenar</div><div class="menu-desc">¿Qué falta?</div></div>
+    </div>
+
+    <div class="section" id="section-vocales">
+        <div class="card-display" id="vocalCard"><div class="big-char" id="vocalChar" style="color:#FF6B9D;">A</div><div class="word-text" id="vocalWord">Abeja</div><div class="emoji-display" id="vocalEmoji">🐝</div></div>
+        <div class="progress-bar"><div class="progress-fill" id="vocalProgress"></div></div>
+        <div class="nav-buttons"><button class="nav-btn" onclick="prevVocal()">◀️</button><button class="play-btn" onclick="speakVocal()">🔊</button><button class="nav-btn" onclick="nextVocal()">▶️</button></div>
+    </div>
+
+    <div class="section" id="section-numeros">
+        <div class="card-display" id="numeroCard"><div class="big-char" id="numeroChar" style="color:#4ECDC4;">1</div><div class="word-text" id="numeroWord">Uno</div><div class="emoji-display" id="numeroEmoji">🦄</div></div>
+        <div class="progress-bar"><div class="progress-fill" id="numeroProgress"></div></div>
+        <div class="nav-buttons"><button class="nav-btn" onclick="prevNumero()">◀️</button><button class="play-btn" onclick="speakNumero()">🔊</button><button class="nav-btn" onclick="nextNumero()">▶️</button></div>
+    </div>
+
+    <div class="section" id="section-colores">
+        <div class="question-box"><h2 id="colorQuestion">¿Cuál es el color?</h2><div class="question-emoji" id="colorQuestionEmoji">🍎</div></div>
+        <div class="score-display" id="colorScore">⭐ 0</div>
+        <div class="options-grid" id="colorOptions"></div>
+    </div>
+
+    <div class="section" id="section-puzzle">
+        <div class="puzzle-instruction" id="puzzleInstruction">¡Toca la pieza correcta!</div>
+        <div class="puzzle-target" id="puzzleTarget">🐱</div>
+        <div class="puzzle-pieces" id="puzzlePieces"></div>
+        <div class="score-display" id="puzzleScore">⭐ 0</div>
+    </div>
+
+    <div class="section" id="section-carrera">
+        <div class="race-track">
+            <div class="race-lane"><div class="lane-label">🦄</div><div class="lane-track"><div class="lane-progress" id="playerProgress" style="background:linear-gradient(90deg,#FF6B9D,#FF8E53);width:0%"></div></div></div>
+            <div class="race-lane"><div class="lane-label">🐰</div><div class="lane-track"><div class="lane-progress" id="cpu1Progress" style="background:linear-gradient(90deg,#4ECDC4,#44A08D);width:0%"></div></div></div>
+            <div class="race-lane"><div class="lane-label">🐻</div><div class="lane-track"><div class="lane-progress" id="cpu2Progress" style="background:linear-gradient(90deg,#FFD54F,#FF8E53);width:0%"></div></div></div>
+        </div>
+        <div class="race-winner" id="raceWinner"></div>
+        <div class="race-controls"><button class="race-btn start" id="raceStartBtn" onclick="startRace()">🏁 ¡Correr!</button><button class="race-btn tap hidden" id="raceTapBtn" onclick="tapRace()">👆 ¡Toca!</button></div>
+    </div>
+
+    <div class="section" id="section-memoria">
+        <div class="memory-stats"><div>🎯 <span id="memoryMatches">0</span></div><div>👆 <span id="memoryMoves">0</span></div></div>
+        <div class="memory-grid" id="memoryGrid"></div>
+        <button class="race-btn start" style="margin-top:15px;" onclick="initMemory()">🔄 Nuevo</button>
+    </div>
+
+    <div class="section" id="section-figuras">
+        <div class="question-box"><h2>¿Qué figura es?</h2></div>
+        <div class="shape-display" id="shapeDisplay">⭐</div>
+        <div class="score-display" id="shapeScore">⭐ 0</div>
+        <div class="shape-options" id="shapeOptions"></div>
+    </div>
+
+    <div class="section" id="section-ordenar">
+        <div class="question-box"><h2>¿Qué número falta?</h2></div>
+        <div class="sequence-question" id="sequenceQuestion"></div>
+        <div class="score-display" id="sequenceScore">⭐ 0</div>
+        <div class="sequence-options" id="sequenceOptions"></div>
+    </div>
+
+    <div class="celebration-overlay" id="celebrationOverlay">
+        <div class="trophy">🏆</div>
+        <h2 id="celebrationText">¡Muy Bien!<br>¡Lo Lograste! 🎉</h2>
+        <div style="font-size:3.5rem;">🌟⭐🌟</div>
+        <button class="restart-btn" onclick="closeCelebration()">¡Seguir Jugando! 🎮</button>
+    </div>
+
+<script>
+const vocalesData = [
+    { char: 'A', word: 'Abeja', emoji: '🐝', color: '#FF6B9D' },
+    { char: 'E', word: 'Elefante', emoji: '🐘', color: '#4ECDC4' },
+    { char: 'I', word: 'Iglú', emoji: '🧊', color: '#45B7D1' },
+    { char: 'O', word: 'Oso', emoji: '🐻', color: '#FF8E53' },
+    { char: 'U', word: 'Uva', emoji: '🍇', color: '#9B59B6' }
+];
+
+const numerosData = [
+    { num: '1', word: 'Uno', emoji: '🦄', color: '#FF6B9D' },
+    { num: '2', word: 'Dos', emoji: '🐰🐰', color: '#4ECDC4' },
+    { num: '3', word: 'Tres', emoji: '🌸🌸🌸', color: '#45B7D1' },
+    { num: '4', word: 'Cuatro', emoji: '🌟🌟🌟🌟', color: '#FF8E53' },
+    { num: '5', word: 'Cinco', emoji: '🎈🎈🎈🎈🎈', color: '#9B59B6' },
+    { num: '6', word: 'Seis', emoji: '🍭🍭🍭🍭🍭🍭', color: '#E74C3C' },
+    { num: '7', word: 'Siete', emoji: '🌈🌈🌈🌈🌈🌈🌈', color: '#3498DB' },
+    { num: '8', word: 'Ocho', emoji: '🎀🎀🎀🎀🎀🎀🎀🎀', color: '#1ABC9C' },
+    { num: '9', word: 'Nueve', emoji: '⭐⭐⭐⭐⭐⭐⭐⭐⭐', color: '#F39C12' },
+    { num: '10', word: 'Diez', emoji: '🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉', color: '#E91E63' }
+];
+
+const coloresData = [
+    { name: 'Rojo', color: '#FF5252', emoji: '🍎' },
+    { name: 'Azul', color: '#448AFF', emoji: '🫐' },
+    { name: 'Amarillo', color: '#FFD740', emoji: '🌟' },
+    { name: 'Verde', color: '#69F0AE', emoji: '🥝' },
+    { name: 'Rosa', color: '#FF4081', emoji: '🌸' },
+    { name: 'Morado', color: '#E040FB', emoji: '🍇' },
+    { name: 'Naranja', color: '#FFAB40', emoji: '🍊' },
+    { name: 'Café', color: '#8D6E63', emoji: '🍫' }
+];
+
+const puzzleData = [
+    { target: '🐱', pieces: ['🐱','🐶','🐰','🐻'], name: 'Gatito' },
+    { target: '🦄', pieces: ['🦄','🐴','🦓','🐮'], name: 'Unicornio' },
+    { target: '🌸', pieces: ['🌸','🌺','🌻','🌷'], name: 'Flor' },
+    { target: '🌈', pieces: ['🌈','⭐','☀️','🌙'], name: 'Arcoíris' },
+    { target: '🎀', pieces: ['🎀','🎁','🎈','🎉'], name: 'Moño' },
+    { target: '🍦', pieces: ['🍦','🍰','🍪','🍩'], name: 'Helado' }
+];
+
+const figurasData = [
+    { shape: '⭐', name: 'Estrella', options: ['⭐','🔴','🔷','⬛'] },
+    { shape: '🔴', name: 'Círculo', options: ['🔴','⭐','🔷','⬛'] },
+    { shape: '🔷', name: 'Rombo', options: ['🔷','🔴','⭐','⬛'] },
+    { shape: '⬛', name: 'Cuadrado', options: ['⬛','🔴','🔷','⭐'] },
+    { shape: '🔺', name: 'Triángulo', options: ['🔺','🔴','🔷','⬛'] },
+    { shape: '❤️', name: 'Corazón', options: ['❤️','🔴','🔷','⬛'] }
+];
+
+const memoryEmojis = ['🦄','🌸','🎀','🍦','⭐','🐱','🌈','🍎'];
+
+let currentSection = '', vocalIndex = 0, numeroIndex = 0;
+let visitedVocales = new Set(), visitedNumeros = new Set(), totalStars = 0;
+let colorScore = 0, colorCurrent = null;
+let puzzleScore = 0, puzzleCurrent = 0;
+let raceProgress = { player: 0, cpu1: 0, cpu2: 0 }, raceInterval = null, raceActive = false;
+let memoryCards = [], memoryFlipped = [], memoryMatches = 0, memoryMoves = 0, memoryLock = false;
+let shapeScore = 0, shapeCurrent = 0, sequenceScore = 0;
+const synth = window.speechSynthesis;
+
+function speak(text, rate = 0.8, pitch = 1.2) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'es-MX'; utterance.rate = rate; utterance.pitch = pitch;
+    synth.cancel(); synth.speak(utterance);
+}
+
+function createConfetti() {
+    const colors = ['#FF6B9D','#4ECDC4','#FFD1DC','#FF8E53','#9B59B6','#45B7D1'];
+    const container = document.createElement('div'); container.className = 'confetti-container';
+    document.body.appendChild(container);
+    for (let i = 0; i < 20; i++) {
+        const piece = document.createElement('div'); piece.className = 'confetti-piece';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.left = (Math.random() * 200 - 100) + 'px';
+        piece.style.animationDelay = (Math.random() * 0.5) + 's';
+        piece.style.animationDuration = (1 + Math.random() * 0.5) + 's';
+        container.appendChild(piece);
+    }
+    setTimeout(() => container.remove(), 2000);
+}
+
+function updateStars() {
+    document.getElementById('starsBar').textContent = '⭐'.repeat(Math.min(totalStars, 15)) || '⭐';
+}
+
+function showCelebration(text) {
+    document.getElementById('celebrationText').innerHTML = text + '<br>🎉';
+    document.getElementById('celebrationOverlay').classList.add('show');
+    speak('¡Felicidades! ' + text, 0.8, 1.3);
+}
+
+function closeCelebration() {
+    document.getElementById('celebrationOverlay').classList.remove('show');
+}
+
+function openSection(section) {
+    currentSection = section;
+    document.getElementById('mainMenu').style.display = 'none';
+    document.getElementById('backBtn').classList.add('show');
+    document.querySelector('.header').style.display = 'none';
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + section).classList.add('active');
+
+    if (section === 'vocales') { vocalIndex = 0; updateVocal(); }
+    else if (section === 'numeros') { numeroIndex = 0; updateNumero(); }
+    else if (section === 'colores') { initColores(); }
+    else if (section === 'puzzle') { initPuzzle(); }
+    else if (section === 'carrera') { resetRace(); }
+    else if (section === 'memoria') { initMemory(); }
+    else if (section === 'figuras') { initFiguras(); }
+    else if (section === 'ordenar') { initOrdenar(); }
+}
+
+function goBack() {
+    currentSection = '';
+    document.getElementById('mainMenu').style.display = 'grid';
+    document.getElementById('backBtn').classList.remove('show');
+    document.querySelector('.header').style.display = 'block';
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    if (raceInterval) clearInterval(raceInterval);
+    raceActive = false;
+}
+
+// ===== VOCALES =====
+function updateVocal() {
+    const v = vocalesData[vocalIndex];
+    document.getElementById('vocalChar').textContent = v.char;
+    document.getElementById('vocalChar').style.color = v.color;
+    document.getElementById('vocalWord').textContent = v.word;
+    document.getElementById('vocalEmoji').textContent = v.emoji;
+    const card = document.getElementById('vocalCard');
+    card.classList.remove('bounce'); void card.offsetWidth; card.classList.add('bounce');
+    setTimeout(() => speakVocal(), 400);
+    updateVocalProgress();
+}
+
+function speakVocal() {
+    const v = vocalesData[vocalIndex];
+    speak(`${v.char}. ${v.word}. ${v.char} de ${v.word}`);
+    if (!visitedVocales.has(vocalIndex)) {
+        visitedVocales.add(vocalIndex); totalStars++; updateStars(); createConfetti();
+        if (visitedVocales.size === vocalesData.length) {
+            setTimeout(() => showCelebration('¡Aprendiste todas las vocales!'), 1000);
+        }
+    }
+}
+
+function nextVocal() { vocalIndex = (vocalIndex + 1) % vocalesData.length; updateVocal(); }
+function prevVocal() { vocalIndex = (vocalIndex - 1 + vocalesData.length) % vocalesData.length; updateVocal(); }
+function updateVocalProgress() { document.getElementById('vocalProgress').style.width = (visitedVocales.size / vocalesData.length * 100) + '%'; }
+
+// ===== NÚMEROS =====
+function updateNumero() {
+    const n = numerosData[numeroIndex];
+    document.getElementById('numeroChar').textContent = n.num;
+    document.getElementById('numeroChar').style.color = n.color;
+    document.getElementById('numeroWord').textContent = n.word;
+    document.getElementById('numeroEmoji').textContent = n.emoji;
+    const card = document.getElementById('numeroCard');
+    card.classList.remove('bounce'); void card.offsetWidth; card.classList.add('bounce');
+    setTimeout(() => speakNumero(), 400);
+    updateNumeroProgress();
+}
+
+function speakNumero() {
+    const n = numerosData[numeroIndex];
+    speak(`${n.num}. ${n.word}`);
+    if (!visitedNumeros.has(numeroIndex)) {
+        visitedNumeros.add(numeroIndex); totalStars++; updateStars(); createConfetti();
+        if (visitedNumeros.size === numerosData.length) {
+            setTimeout(() => showCelebration('¡Aprendiste todos los números!'), 1000);
+        }
+    }
+}
+
+function nextNumero() { numeroIndex = (numeroIndex + 1) % numerosData.length; updateNumero(); }
+function prevNumero() { numeroIndex = (numeroIndex - 1 + numerosData.length) % numerosData.length; updateNumero(); }
+function updateNumeroProgress() { document.getElementById('numeroProgress').style.width = (visitedNumeros.size / numerosData.length * 100) + '%'; }
+
+// ===== COLORES =====
+function initColores() { colorScore = 0; document.getElementById('colorScore').textContent = '⭐ 0'; nextColorQuestion(); }
+
+function nextColorQuestion() {
+    colorCurrent = Math.floor(Math.random() * coloresData.length);
+    const c = coloresData[colorCurrent];
+    document.getElementById('colorQuestion').textContent = '¿Cuál es el color?';
+    document.getElementById('colorQuestionEmoji').textContent = c.emoji;
+    let options = [colorCurrent];
+    while (options.length < 4) { let r = Math.floor(Math.random() * coloresData.length); if (!options.includes(r)) options.push(r); }
+    options.sort(() => Math.random() - 0.5);
+    const container = document.getElementById('colorOptions'); container.innerHTML = '';
+    options.forEach(idx => {
+        const opt = coloresData[idx];
+        const btn = document.createElement('button'); btn.className = 'option-btn'; btn.style.background = opt.color;
+        btn.innerHTML = `<div class="opt-emoji">${opt.emoji}</div><div class="opt-text">${opt.name}</div>`;
+        btn.onclick = () => checkColor(idx, btn);
+        container.appendChild(btn);
+    });
+    speak('¿De qué color es? ' + c.name + '. Toca el color correcto.');
+}
+
+function checkColor(idx, btn) {
+    if (idx === colorCurrent) {
+        btn.classList.add('correct'); colorScore++; totalStars++;
+        document.getElementById('colorScore').textContent = '⭐ ' + colorScore;
+        speak('¡Correcto! Es ' + coloresData[idx].name + '. ¡Muy bien!', 0.8, 1.3);
+        createConfetti(); updateStars();
+        setTimeout(() => { if (colorScore >= 5) showCelebration('¡Eres experta en colores!'); else nextColorQuestion(); }, 1500);
+    } else {
+        btn.classList.add('wrong');
+        speak('Ese no es. Intenta otra vez.', 0.8, 1.0);
+        setTimeout(() => btn.classList.remove('wrong'), 800);
+    }
+}
+
+// ===== PUZZLE =====
+function initPuzzle() { puzzleScore = 0; puzzleCurrent = 0; document.getElementById('puzzleScore').textContent = '⭐ 0'; nextPuzzle(); }
+
+function nextPuzzle() {
+    if (puzzleCurrent >= puzzleData.length) { showCelebration('¡Completaste todos los puzzles!'); return; }
+    const p = puzzleData[puzzleCurrent];
+    document.getElementById('puzzleTarget').textContent = '❓';
+    document.getElementById('puzzleTarget').classList.remove('completed');
+    document.getElementById('puzzleInstruction').textContent = '¡Encuentra el ' + p.name + '!';
+    const container = document.getElementById('puzzlePieces'); container.innerHTML = '';
+    let pieces = [...p.pieces].sort(() => Math.random() - 0.5);
+    pieces.forEach(piece => {
+        const div = document.createElement('div'); div.className = 'puzzle-piece'; div.textContent = piece;
+        div.onclick = () => checkPuzzle(piece, div, p.target);
+        container.appendChild(div);
+    });
+    speak('¿Dónde está el ' + p.name + '? Toca la pieza correcta.');
+}
+
+function checkPuzzle(piece, div, target) {
+    if (piece === target) {
+        div.classList.add('matched');
+        document.getElementById('puzzleTarget').textContent = piece;
+        document.getElementById('puzzleTarget').classList.add('completed');
+        puzzleScore++; totalStars++; document.getElementById('puzzleScore').textContent = '⭐ ' + puzzleScore;
+        speak('¡Correcto! ¡Encontraste el ' + puzzleData[puzzleCurrent].name + '!', 0.8, 1.3);
+        createConfetti(); updateStars(); puzzleCurrent++;
+        setTimeout(() => nextPuzzle(), 1500);
+    } else {
+        div.classList.add('wrong'); speak('Esa no es. Intenta otra vez.', 0.8, 1.0);
+        setTimeout(() => div.classList.remove('wrong'), 600);
+    }
+}
+
+// ===== CARRERA =====
+function resetRace() {
+    raceProgress = { player: 0, cpu1: 0, cpu2: 0 }; raceActive = false;
+    document.getElementById('playerProgress').style.width = '0%';
+    document.getElementById('cpu1Progress').style.width = '0%';
+    document.getElementById('cpu2Progress').style.width = '0%';
+    document.getElementById('raceWinner').textContent = '';
+    document.getElementById('raceStartBtn').classList.remove('hidden');
+    document.getElementById('raceTapBtn').classList.add('hidden');
+    if (raceInterval) clearInterval(raceInterval);
+}
+
+function startRace() {
+    resetRace(); raceActive = true;
+    document.getElementById('raceStartBtn').classList.add('hidden');
+    document.getElementById('raceTapBtn').classList.remove('hidden');
+    speak('¡Listos! ¡Toca el botón rápido para ganar!');
+    raceInterval = setInterval(() => {
+        if (!raceActive) return;
+        raceProgress.cpu1 += Math.random() * 4; raceProgress.cpu2 += Math.random() * 4;
+        document.getElementById('cpu1Progress').style.width = Math.min(raceProgress.cpu1, 100) + '%';
+        document.getElementById('cpu2Progress').style.width = Math.min(raceProgress.cpu2, 100) + '%';
+        if (raceProgress.player >= 100) endRace('¡Ganaste! 🏆');
+        else if (raceProgress.cpu1 >= 100 || raceProgress.cpu2 >= 100) endRace('¡Casi! Intenta otra vez 💪');
+    }, 200);
+}
+
+function tapRace() { if (!raceActive) return; raceProgress.player += 8; document.getElementById('playerProgress').style.width = Math.min(raceProgress.player, 100) + '%'; }
+
+function endRace(message) {
+    raceActive = false; if (raceInterval) clearInterval(raceInterval);
+    document.getElementById('raceWinner').textContent = message;
+    document.getElementById('raceTapBtn').classList.add('hidden');
+    document.getElementById('raceStartBtn').classList.remove('hidden');
+    document.getElementById('raceStartBtn').textContent = '🔄 Otra Carrera';
+    if (message.includes('Ganaste')) { totalStars++; updateStars(); createConfetti(); speak('¡Felicidades! ¡Ganaste la carrera!', 0.8, 1.3); }
+    else speak('¡Casi! ¡Toca más rápido la próxima vez!', 0.8, 1.1);
+}
+
+// ===== MEMORIA =====
+function initMemory() {
+    memoryMatches = 0; memoryMoves = 0; memoryFlipped = []; memoryLock = false;
+    document.getElementById('memoryMatches').textContent = '0';
+    document.getElementById('memoryMoves').textContent = '0';
+    let cards = []; memoryEmojis.forEach(e => { cards.push(e, e); });
+    cards.sort(() => Math.random() - 0.5); memoryCards = cards;
+    const grid = document.getElementById('memoryGrid'); grid.innerHTML = '';
+    cards.forEach((emoji, i) => {
+        const card = document.createElement('div'); card.className = 'memory-card';
+        card.dataset.index = i; card.dataset.emoji = emoji;
+        card.innerHTML = `<div class="card-front"></div><div class="card-back">${emoji}</div>`;
+        card.onclick = () => flipCard(card); grid.appendChild(card);
+    });
+    speak('Encuentra las parejas. Toca dos cartas.');
+}
+
+function flipCard(card) {
+    if (memoryLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    card.classList.add('flipped'); memoryFlipped.push(card);
+    if (memoryFlipped.length === 2) {
+        memoryMoves++; document.getElementById('memoryMoves').textContent = memoryMoves; memoryLock = true;
+        const [c1, c2] = memoryFlipped;
+        if (c1.dataset.emoji === c2.dataset.emoji) {
+            setTimeout(() => {
+                c1.classList.add('matched'); c2.classList.add('matched'); memoryMatches++;
+                document.getElementById('memoryMatches').textContent = memoryMatches;
+                memoryFlipped = []; memoryLock = false; totalStars++; updateStars(); createConfetti();
+                speak('¡Pareja encontrada! ¡Bien hecho!', 0.8, 1.3);
+                if (memoryMatches === memoryEmojis.length) setTimeout(() => showCelebration('¡Memoria perfecta!'), 1000);
+            }, 600);
+        } else {
+            setTimeout(() => { c1.classList.remove('flipped'); c2.classList.remove('flipped'); memoryFlipped = []; memoryLock = false; }, 1000);
+        }
+    }
+}
+
+// ===== FIGURAS =====
+function initFiguras() { shapeScore = 0; shapeCurrent = 0; document.getElementById('shapeScore').textContent = '⭐ 0'; nextFigura(); }
+
+function nextFigura() {
+    if (shapeCurrent >= figurasData.length) { showCelebration('¡Conoces todas las figuras!'); return; }
+    const f = figurasData[shapeCurrent];
+    document.getElementById('shapeDisplay').textContent = f.shape;
+    const container = document.getElementById('shapeOptions'); container.innerHTML = '';
+    f.options.forEach(opt => {
+        const btn = document.createElement('button'); btn.className = 'shape-btn'; btn.textContent = opt;
+        btn.onclick = () => checkFigura(opt, f.shape, btn);
+        container.appendChild(btn);
+    });
+    speak('¿Qué figura es esta? Toca la respuesta correcta.');
+}
+
+function checkFigura(selected, correct, btn) {
+    if (selected === correct) {
+        btn.classList.add('correct'); shapeScore++; totalStars++;
+        document.getElementById('shapeScore').textContent = '⭐ ' + shapeScore;
+        speak('¡Correcto! Es un ' + figurasData[shapeCurrent].name + '.', 0.8, 1.3);
+        createConfetti(); updateStars(); shapeCurrent++;
+        setTimeout(() => nextFigura(), 1500);
+    } else {
+        btn.classList.add('wrong'); speak('Esa no es. Intenta otra vez.', 0.8, 1.0);
+        setTimeout(() => btn.classList.remove('wrong'), 800);
+    }
+}
+
+// ===== ORDENAR / SECUENCIA =====
+function initOrdenar() { sequenceScore = 0; document.getElementById('sequenceScore').textContent = '⭐ 0'; nextSequence(); }
+
+function nextSequence() {
+    let start = Math.floor(Math.random() * 7) + 1;
+    let missingPos = Math.floor(Math.random() * 3);
+    let seq = [start, start + 1, start + 2];
+    let missing = seq[missingPos];
+    seq[missingPos] = '?';
+    const questionDiv = document.getElementById('sequenceQuestion'); questionDiv.innerHTML = '';
+    seq.forEach((num, i) => {
+        const div = document.createElement('div');
+        div.className = num === '?' ? 'seq-missing' : 'seq-item';
+        div.textContent = num;
+        if (num === '?') div.id = 'seqMissingSlot';
+        questionDiv.appendChild(div);
+    });
+
+    let options = [missing];
+    while (options.length < 4) { let r = Math.floor(Math.random() * 10) + 1; if (!options.includes(r)) options.push(r); }
+    options.sort(() => Math.random() - 0.5);
+    const optContainer = document.getElementById('sequenceOptions'); optContainer.innerHTML = '';
+    options.forEach(num => {
+        const btn = document.createElement('button'); btn.className = 'seq-option'; btn.textContent = num;
+        btn.onclick = () => checkSequence(num, missing, btn);
+        optContainer.appendChild(btn);
+    });
+    speak('¿Qué número falta? Toca el número correcto.');
+}
+
+function checkSequence(selected, correct, btn) {
+    if (selected === correct) {
+        btn.classList.add('correct'); sequenceScore++; totalStars++;
+        document.getElementById('sequenceScore').textContent = '⭐ ' + sequenceScore;
+        const slot = document.getElementById('seqMissingSlot');
+        if (slot) { slot.textContent = correct; slot.style.borderColor = '#4CAF50'; slot.style.background = '#C8E6C9'; }
+        speak('¡Correcto! El número que faltaba era el ' + correct + '. ¡Muy bien!', 0.8, 1.3);
+        createConfetti(); updateStars();
+        setTimeout(() => { if (sequenceScore >= 5) showCelebration('¡Eres una experta en números!'); else nextSequence(); }, 1500);
+    } else {
+        btn.classList.add('wrong'); speak('Ese no es. Intenta otra vez.', 0.8, 1.0);
+        setTimeout(() => btn.classList.remove('wrong'), 800);
+    }
+}
+
+// Inicializar
+updateStars();
+if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = () => {};
+</script>
+</body>
+</html>
